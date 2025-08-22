@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sket3D - Biblioteca</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide-react/dist/umd/lucide-react.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+      const { Home, Search, ShoppingCart, ArrowLeft } = lucideReact;
+
+      const models = [
+        { id: 1, name: "Casa Moderna", category: "Arquitetura", price: 49.9, version: "SketchUp 2022+", sizeMB: 24.3, polys: "~150k faces", materials: ["Concreto", "Vidro", "Aço"], description: "Residência contemporânea com volumetria em balanço, layers organizados e materiais PBR aplicados.", images: ["https://via.placeholder.com/1200x650"] },
+        { id: 2, name: "Sofá 3 Lugares", category: "Móveis", price: 19.9, version: "SketchUp 2019+", sizeMB: 8.6, polys: "~35k faces", materials: ["Tecido", "Madeira"], description: "Sofá moderno com costuras modeladas, medidas reais e componentes dinâmicos.", images: ["https://via.placeholder.com/1200x650"] },
+        { id: 3, name: "Carro SUV", category: "Veículos", price: 29.9, version: "SketchUp 2020+", sizeMB: 15.2, polys: "~90k faces", materials: ["Pintura", "Metal", "Vidro"], description: "Modelo automotivo otimizado para cenas urbanas, rodas como componentes e layers para portas/vidros.", images: ["https://via.placeholder.com/1200x650"] }
+      ];
+
+      function Layout({ children }) {
+        return (
+          <div className="min-h-screen flex flex-col">
+            <header className="flex justify-between items-center p-4 shadow-sm bg-white sticky top-0 z-20">
+              <div className="flex items-center gap-3">
+                <button className="p-2 rounded-xl hover:bg-gray-100" onClick={() => (window.location.hash = "")}>
+                  <Home className="w-5 h-5" />
+                </button>
+                <h1 className="text-2xl font-bold text-blue-600">Sket3D</h1>
+              </div>
+              <div className="flex items-center gap-3 max-w-xl w-full">
+                <div className="hidden md:flex items-center border rounded-xl px-3 py-2 w-full">
+                  <Search className="w-4 h-4 text-gray-500" />
+                  <input type="text" placeholder="Buscar modelos..." className="p-1 outline-none w-full" />
+                </div>
+                <button className="flex items-center gap-2 border rounded-xl px-3 py-2 bg-gray-100 hover:bg-gray-200">
+                  <ShoppingCart className="w-4 h-4" /> Carrinho
+                </button>
+              </div>
+            </header>
+            <main className="flex-1">{children}</main>
+            <footer className="bg-gray-900 text-gray-300 text-center py-6 mt-6">
+              <p>© 2025 Sket3D - Todos os direitos reservados</p>
+            </footer>
+          </div>
+        );
+      }
+
+      function HomePage() {
+        const categories = useMemo(() => ["Todas", ...Array.from(new Set(models.map((m) => m.category)))], []);
+        const [category, setCategory] = useState("Todas");
+        const filteredModels = models.filter((m) => category === "Todas" || m.category === category);
+
+        return (
+          <Layout>
+            <section className="bg-blue-600 text-white py-16 text-center">
+              <h2 className="text-4xl font-bold mb-3">Modelos 3D em SketchUp</h2>
+              <p className="mb-6">Sua biblioteca de modelos pronta para download</p>
+            </section>
+            <div className="px-6 pt-6 flex flex-wrap items-center gap-2">
+              {categories.map((cat) => (
+                <button key={cat} onClick={() => setCategory(cat)} className={`px-4 py-2 rounded-2xl border ${category === cat ? "bg-blue-600 text-white border-blue-600" : "bg-white hover:bg-gray-100"}`}>
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {filteredModels.map((model) => (
+                <div key={model.id} className="shadow-lg rounded-2xl hover:shadow-xl transition cursor-pointer border" onClick={() => (window.location.hash = "#produto/" + model.id)}>
+                  <img src={model.images[0]} alt={model.name} className="rounded-t-2xl aspect-video object-cover" />
+                  <div className="p-4">
+                    <h3 className="text-lg font-semibold">{model.name}</h3>
+                    <p className="text-sm text-gray-500">{model.category}</p>
+                    <p className="font-bold mt-2">R$ {model.price.toFixed(2)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Layout>
+        );
+      }
+
+      function ProductPage({ id }) {
+        const model = models.find((m) => m.id === Number(id));
+        if (!model) {
+          return (
+            <Layout>
+              <div className="px-4 py-6">
+                <button onClick={() => (window.location.hash = "")} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4">
+                  <ArrowLeft className="w-4 h-4" /> Voltar
+                </button>
+                <p className="text-red-600">Produto não encontrado.</p>
+              </div>
+            </Layout>
+          );
+        }
+
+        return (
+          <Layout>
+            <div className="px-4 py-6">
+              <button onClick={() => (window.location.hash = "")} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4">
+                <ArrowLeft className="w-4 h-4" /> Voltar
+              </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  {model.images.map((img, i) => (
+                    <img key={i} src={img} alt={model.name} className="rounded-2xl w-full aspect-video object-cover" />
+                  ))}
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">{model.name}</h2>
+                  <p className="text-gray-500 mb-4">{model.category}</p>
+                  <p className="text-3xl font-semibold mb-4">R$ {model.price.toFixed(2)}</p>
+                  <p className="mb-4 text-gray-700">{model.description}</p>
+                  <ul className="text-sm text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-2 mb-6">
+                    <li><b>Versão:</b> {model.version}</li>
+                    <li><b>Tamanho:</b> {model.sizeMB} MB</li>
+                    <li><b>Polígonos:</b> {model.polys}</li>
+                    <li><b>Materiais:</b> {model.materials.join(", ")}</li>
+                  </ul>
+                  <div className="flex gap-3">
+                    <button className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-xl">Adicionar ao Carrinho</button>
+                    <button className="flex-1 bg-green-600 text-white px-4 py-2 rounded-xl">Comprar Agora</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Layout>
+        );
+      }
+
+      function App() {
+        const [hash, setHash] = useState(window.location.hash);
+        useEffect(() => {
+          const onHashChange = () => setHash(window.location.hash);
+          window.addEventListener("hashchange", onHashChange);
+          return () => window.removeEventListener("hashchange", onHashChange);
+        }, []);
+        if (hash.startsWith("#produto/")) {
+          const id = hash.split("/")[1];
+          return <ProductPage id={id} />;
+        }
+        return <HomePage />;
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
